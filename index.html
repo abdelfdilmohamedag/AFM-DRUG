@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>AFM DRUG | منصة عقارات - وساطة آمنه</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <style>
+        body { font-family: 'Cairo', 'Tajawal', system-ui; background: #f2f2f2; }
+        .card-transition { transition: all 0.25s ease; }
+        .card-transition:hover { transform: translateY(-6px); box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.2); }
+        .reviews-scroll { overflow-x: auto; white-space: nowrap; scroll-behavior: smooth; display: flex; gap: 1rem; padding-bottom: 10px; }
+        .review-card { display: inline-block; white-space: normal; width: 280px; flex-shrink: 0; background: white; border-radius: 1rem; padding: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-left: 1rem; }
+        @media (max-width: 640px) {
+            .property-grid { grid-template-columns: 1fr !important; }
+            .filter-buttons { flex-wrap: wrap; justify-content: center; }
+        }
+        .star-filled { color: #facc15; }
+        .star-empty { color: #d1d5db; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ----------------------------- بيانات المحافظات -----------------------------
+        const egyptGovernorates = {
+            "القاهرة": ["العباسية", "مدينة نصر", "مصر الجديدة", "المعادي", "حلوان", "الزمالك", "شبرا", "التجمع الخامس", "الرحاب", "مدينتي", "الشروق", "بدر" ,"المستقبل", "الصفا", "المقطم" , "المرج", "الشرابية", "المنيرة",  "الوايلي", "السيدة زينب", "باب الشعرية", "العتبة", "الزيتون", "الخليفة", "الأسمرات"],
+            "الإسكندرية": ["سموحة", "لوران", "العجمي", "برج العرب", "المنتزه", "كليوباترا", "وسط البلد"],
+            "الجيزة": ["المهندسين", "الدقي", "الهرم", "6 أكتوبر", "الشيخ زايد", "العجوزة", "حدائق الأهرام" ,"الصف", "البدرشين", "أبو النمرس", "العياط", "كرداسة", "أوسيم", "الحوامدية", "الوراق","الصفوة", "الواحات البحرية","الصفا", "المنصورية" ,"الكريمات","اطفيح","صول","البرمبل",""],
+            "القليوبية": ["بنها", "شبرا الخيمة", "الخانكة", "قليوب", "طوخ", "قها", "كفر شكر", "العبور", "الخصوص", "القناطر الخيرية", "القرين", "اليوسفية"],
+            "الإسماعيلية": ["الإسماعيلية", "فايد", "القنطرة شرق" ,"القنطرة غرب", "التل الكبير", "أبو صوير", "القصاصين الجديدة"],
+            "الشرقية": ["الزقازيق", "بلبيس", "العاشر من رمضان", "فاقوس" ,"مشتول السوق", "منيا القمح", "أبو حماد", "الإبراهيمية", "ههيا", "ديرب نجم", "كفر صقر", "الحسينية", "الصالحية الجديدة", "أولاد صقر", "القرين"],
+            "الدقهلية": ["المنصورة", "طلخا", "ميت غمر", "جمصة" ,"دكرنس", "السنبلاوين", "الكردي", "شربين", "المطرية", "بلقاس", "نبروه", "بني عبيد", "المنزلة", "ميت سلسيل", "الجمالية", "أجا", "المراشدة", "تمي الأمديد", "السيد البدوي"],
+            "البحيرة": ["دمنهور", "رشيد", "كفر الدوار", "إيتاي البارود" ,"أبو المطامير", "الدلنجات", "إدكو", "حوش عيسى", "أبو حمص", "وادي النطرون", "الدفعاوي", "الرحمانية", "شبراخيت", "حجازي", "المحمودية", "الدير", "البرلس"],
+            "الغربية": ["طنطا", "المحلة الكبرى", "زفتى" ,"كفر الزيات", "سمنود", "قطور", "بسيون", "السنطة", "كفر الزيات", "توكيل", "الخامسة", "الوسطاني", "بسيون", "القطور", "سمنود", "السنطة", "كفر الزيات", "توكيل", "الخامسة", "الوسطاني"],
+            "المنوفية": ["شبين الكوم", "السادات", "منوف" ,"الباجور", "قويسنا", "تلا", "سرس الليان", "أشمون", "بركة السبع", "الشهداء", "منوف", "الباجور", "قويسنا", "تلا", "سرس الليان", "أشمون", "بركة السبع", "الشهداء"],
+            "بورسعيد": ["بورسعيد", "بورفؤاد" ,"العرب", "الضواحي", "المناخ", "الزهور", "العامرية", "الشهيد", "حى الشرق", "حى الغرب", "حى الجنوب", "حى الشمال"],
+            "السويس": ["السويس", "عتاقة", "السخنة" ,"الطور", "حقل", "أبو رماد", "فيروز", "الزيتيات", "العين السخنة", "السويس الجديدة", "السويس القديمة"],
+            "أسوان": ["أسوان", "إدفو", "كوم أمبو", "أبو سمبل" ,"نصر النوبة", "دراو", "كلابشة", "البصيلية", "الرديسية", "سيتي عبد الرحمن"],
+            "الأقصر": ["الأقصر", "القرنة", "إسنا" ,"الزينية", "البياضية", "الطود", "أرمنت", "المدينة الملوية", "البرامية", "القرنة الجديدة"],
+            "قنا": ["قنا", "نجع حمادي", "دشنا" ,"قوص", "الوقف", "أبو تشت", "الفرشوط", "النجدة", "نقادة", "قنا الجديدة", "قنا القديمة"],
+            "سوهاج": ["سوهاج", "أخميم", "طهطا" ,"المراغة", "جرجا", "البلينا", "دار السلام", "ساقلته", "أخميم الجديدة", "طهطا الجديدة", "المراغة الجديدة", "جرجا الجديدة", "البلينا الجديدة", "دار السلام الجديدة", "ساقلته الجديدة"],
+            "المنيا": ["المنيا", "ملوي", "بني مزار" ,"المنيا الجديدة", "مغاغة", "مطاي", "سمالوط", "العدوة", "دير مواس", "ملوي الجديدة", "بني مزار الجديدة", "مغاغة الجديدة", "مطاي الجديدة", "سمالوط الجديدة", "العدوة الجديدة", "دير مواس الجديدة"],
+            "بني سويف": ["بني سويف", "الواسطى", "ناصر" ,"بني سويف الجديدة", "الواسطى الجديدة", "ناصر الجديدة", "ببا", "إهناسيا", "سمسطا", "الفشن", "ببا الجديدة", "إهناسيا الجديدة", "سمسطا الجديدة", "الفشن الجديدة"],
+            "الفيوم": ["الفيوم", "سنورس", "طامية" ,"الفيوم الجديدة", "سنورس الجديدة", "طامية الجديدة", "إطسا", "يوسف الصديق", "إبشواي", "الفيوم القديمة", "سنورس القديمة", "طامية القديمة", "إطسا القديمة", "يوسف الصديق القديمة", "إبشواي القديمة"],
+            "مطروح": ["مرسى مطروح", "الضبعة", "سلوم" ,"الحمام", "العلمين", "سيدي براني", "سيوة", "النجيلة", "البرلس", "مطروح الجديدة", "الضبعة الجديدة", "سلوم الجديدة", "الحمام الجديدة", "العلمين الجديدة", "سيدي براني الجديدة", "سيوة الجديدة", "النجيلة الجديدة", "البرلس الجديدة"],
+            "شمال سيناء": ["العريش", "رفح", "الشيخ زويد" ,"بئر العبد", "الحسنة", "الناصرية", "الطور", "الشيخ زويد الجديدة", "رفح الجديدة", "العريش الجديدة"],
+            "جنوب سيناء": ["الطور", "شرم الشيخ", "دهب", "نويبع" ,"سانت كاترين", "الطور الجديدة", "شرم الشيخ الجديدة", "دهب الجديدة", "نويبع الجديدة", "سانت كاترين الجديدة"],
+            "الوادي الجديد": ["الخارجة", "الداخلة", "بلاط" ,"الفرافرة", "باريس", "موط", "الداخلة الجديدة", "الخارجة الجديدة", "بلاط الجديدة", "الفرافرة الجديدة", "باريس الجديدة", "موط الجديدة"],
+            "دمياط": ["دمياط", "رأس البر", "كفر سعد" ,"الزرقا", "الروضة", "فارسكور", "السرو", "الجمامزة", "الصفوة", "كفر البطيخ", "دمياط الجديدة", "رأس البر الجديدة", "كفر سعد الجديدة", "الزرقا الجديدة", "الروضة الجديدة", "فارسكور الجديدة", "السرو الجديدة", "الجمامزة الجديدة", "الصفوة الجديدة", "كفر البطيخ الجديدة"],
+            "كفر الشيخ": ["كفر الشيخ", "دسوق", "فوه" ,"بيلا", "مطوبس", "برج البرلس", "مصيف بلطيم", "الحامول", "قلين", "سيدي سالم", "أبو المطامير", "كفر الشيخ الجديدة", "دسوق الجديدة", "فوه الجديدة", "بيلا الجديدة", "مطوبس الجديدة", "برج البرلس الجديدة", "مصيف بلطيم الجديدة", "الحامول الجديدة", "قلين الجديدة", "سيدي سالم الجديدة"], 
+            "أسيوط": ["أسيوط", "أبنوب", "منفلوط" ,"البداري", "الغنايم", "ساحل سليم", "ديروط", "القوصية", "أسيوط الجديدة", "أبنوب الجديدة", "منفلوط الجديدة", "البداري الجديدة", "الغنايم الجديدة", "ساحل سليم الجديدة", "ديروط الجديدة", "القوصية الجديدة"] ,
+        };
+        const governoratesList = Object.keys(egyptGovernorates);
+        const WHATSAPP_NUMBER = "201006153136";
+        const ADMIN_PASSWORD = "2082006";
+
+        // ----------------------------- مساعدات التخزين -----------------------------
+        const STORAGE_KEYS = {
+            PROPERTIES: 'afm_props_v12',
+            SALES: 'afm_sales_v12',
+            MEDIATION: 'afm_mediation_v12',
+            USERS: 'afm_users_v12',
+            COMMISSION: 'afm_commission_v12',
+            REVIEWS: 'afm_reviews_v12',
+            CURRENT_USER: 'afm_current_v12',
+            BLOCKED_USERS: 'afm_blocked_v12'
+        };
+        function saveData(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+        function loadData(key, defaultValue = null) {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : defaultValue;
+        }
+        function loadInitialState() {
+            let properties = loadData(STORAGE_KEYS.PROPERTIES, []);
+            let salesHistory = loadData(STORAGE_KEYS.SALES, []);
+            let mediationRequests = loadData(STORAGE_KEYS.MEDIATION, []);
+            let users = loadData(STORAGE_KEYS.USERS, []);
+            let commissionPercent = loadData(STORAGE_KEYS.COMMISSION, 5);
+            let reviews = loadData(STORAGE_KEYS.REVIEWS, []);
+            let currentUser = loadData(STORAGE_KEYS.CURRENT_USER, null);
+            let blockedUsers = loadData(STORAGE_KEYS.BLOCKED_USERS, []);
+            
+            if (users.length === 0 || !users.find(u => u.isAdmin === true)) {
+                users = users.filter(u => u.isAdmin !== true);
+                users.push({ 
+                    id: 1, 
+                    fullName: "أدمن المنصة", 
+                    phone: "201283539594", 
+                    password: "admin123", 
+                    nationalId: "000", 
+                    idCardImage: "", 
+                    avatar: "https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=Admin", 
+                    isVerified: true, 
+                    isAdmin: true,
+                    isNewUser: false
+                });
+            }
+            
+            // إضافة خاصية التعليقات للعقارات القديمة
+            if (properties.length === 0) {
+                properties.push({
+                    id: 1001, 
+                    title: "شقة مميزة بالقاهرة", 
+                    category: "سكن أهلي", 
+                    listingType: "بيع", 
+                    price: 1500000,
+                    gov: "القاهرة", 
+                    city: "مدينة نصر", 
+                    description: "شقة 3 غرف نوم - 2 حمام - تشطيب فاخر",
+                    images: [], 
+                    seller: { 
+                        name: "محمد أحمد", 
+                        phone: "01001234567", 
+                        whatsapp: "01001234567", 
+                        avatar: "https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=محمد+أحمد", 
+                        isVerified: true 
+                    }, 
+                    sellerId: 1, 
+                    status: "available",
+                    comments: [] // مصفوفة التعليقات
+                });
+            } else {
+                // التأكد من وجود comments لكل عقار
+                properties = properties.map(p => ({ ...p, comments: p.comments || [] }));
+            }
+            return { properties, salesHistory, mediationRequests, users, commissionPercent, reviews, currentUser, blockedUsers };
+        }
+        
+        function saveAllAppData(state) {
+            saveData(STORAGE_KEYS.PROPERTIES, state.properties);
+            saveData(STORAGE_KEYS.SALES, state.salesHistory);
+            saveData(STORAGE_KEYS.MEDIATION, state.mediationRequests);
+            saveData(STORAGE_KEYS.USERS, state.users);
+            saveData(STORAGE_KEYS.COMMISSION, state.commissionPercent);
+            saveData(STORAGE_KEYS.REVIEWS, state.reviews);
+            saveData(STORAGE_KEYS.BLOCKED_USERS, state.blockedUsers);
+            if (state.currentUser) saveData(STORAGE_KEYS.CURRENT_USER, state.currentUser);
+            else localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+        }
+
+        function sendWhatsAppMediation(propertyId, propertyTitle, propertyGov, propertyCity, propertyPrice, listingType, buyerName, buyerPhone, message) {
+            const text = `📢 *طلب وساطة جديد - AFM DRUG* 📢
+            
+🆔 *رقم العقار (ID):* ${propertyId}
+🏠 *العقار:* ${propertyTitle}
+📍 *الموقع:* ${propertyGov} - ${propertyCity}
+💰 *السعر:* ${propertyPrice.toLocaleString()} ج.م
+🏷 *نوع العرض:* ${listingType}
+
+👤 *بيانات المشتري:*
+الاسم: ${buyerName}
+الهاتف: ${buyerPhone}
+الرسالة: ${message || "لا توجد رسالة إضافية"}
+
+🔒 *ملاحظة للإدارة:* بيانات البائع الكاملة موجودة في لوحة التحكم تحت نفس رقم العقار.`;
+            const encodedText = encodeURIComponent(text);
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodedText}`, '_blank');
+        }
+
+        // ----------------------------- مكونات React -----------------------------
+        const Header = ({ currentUser, onLoginClick, onLogout, onAddPropertyClick, onProfileClick }) => {
+            return React.createElement("div", { className: "bg-gradient-to-r from-blue-900 to-indigo-800 rounded-2xl shadow-2xl p-4 md:p-5 mb-5 md:mb-7 text-white" },
+                React.createElement("div", { className: "flex flex-col md:flex-row justify-between items-center gap-3" },
+                    React.createElement("div", { className: "flex items-center gap-3" },
+                        React.createElement("i", { className: "fas fa-building text-3xl md:text-4xl text-yellow-300" }),
+                        React.createElement("div", null,
+                            React.createElement("h1", { className: "text-2xl md:text-3xl lg:text-4xl font-extrabold" }, "AFM DRUG"),
+                            React.createElement("p", { className: "text-blue-100 text-sm md:text-base" }, "منصة بيع وإيجار العقارات | وساطة آمنة")
+                        )
+                    ),
+                    React.createElement("div", { className: "flex gap-2 md:gap-3 mt-2 md:mt-0" },
+                        currentUser ? [
+                            React.createElement("button", { key: "profile", onClick: onProfileClick, className: "bg-blue-600 hover:bg-blue-700 text-white px-3 md:px-4 py-1.5 md:py-2 rounded-full text-sm md:text-base shadow-md transition" },
+                                React.createElement("i", { className: "fas fa-user-edit ml-1" }), " ملفي"
+                            ),
+                            React.createElement("button", { key: "add", onClick: onAddPropertyClick, className: "bg-emerald-600 hover:bg-emerald-700 text-white px-3 md:px-4 py-1.5 md:py-2 rounded-full text-sm md:text-base shadow-md transition" },
+                                React.createElement("i", { className: "fas fa-plus-circle ml-1" }), " أضف عقارك"
+                            ),
+                            React.createElement("button", { key: "logout", onClick: onLogout, className: "bg-amber-600 hover:bg-amber-700 text-white px-3 md:px-4 py-1.5 md:py-2 rounded-full text-sm md:text-base shadow-md transition" },
+                                React.createElement("i", { className: "fas fa-sign-out-alt ml-1" }), " ", currentUser.fullName.substring(0,10)
+                            )
+                        ] : React.createElement("button", { onClick: onLoginClick, className: "bg-amber-600 hover:bg-amber-700 text-white px-4 md:px-5 py-1.5 md:py-2 rounded-full text-sm md:text-base shadow-md transition" },
+                            React.createElement("i", { className: "fas fa-user-shield ml-1" }), " دخول / تسجيل"
+                        )
+                    )
+                ),
+                React.createElement("div", { className: "text-left text-xs md:text-sm bg-black/30 px-3 py-2 rounded-xl mt-3" },
+                    React.createElement("i", { className: "fas fa-user-tie ml-1" }), " مطور: ", React.createElement("span", { className: "font-bold" }, "Abdel Fdil Mohamed"), React.createElement("br", null),
+                    React.createElement("i", { className: "fas fa-phone-alt ml-1" }), " 01006153136   |   ", React.createElement("i", { className: "fas fa-envelope ml-1" }), " afmacademic@gmail.com"
+                )
+            );
+        };
+
+        const FilterBar = ({ filters, onFilterChange, onAdminClick }) => {
+            const categories = [
+                { value: 'all', label: 'الكل', icon: 'fa-home' },
+                { value: 'سكن طلابي', label: 'سكن طلابي', icon: 'fa-graduation-cap' },
+                { value: 'سكن أهلي', label: 'سكن أهلي', icon: 'fa-users' },
+                { value: 'سكن طلابي فاخر', label: 'طلابي فاخر', icon: 'fa-crown' },
+                { value: 'سكن طلابي اقتصادي', label: 'طلابي اقتصادي', icon: 'fa-coins' },
+                { value: 'فلل وعمارات', label: 'فلل وعمارات', icon: 'fa-landmark' }
+            ];
+            const handleCategoryChange = (catValue) => onFilterChange(prev => ({ ...prev, category: catValue }));
+            const handleListingTypeChange = (e) => onFilterChange(prev => ({ ...prev, listingType: e.target.value }));
+            const handleGovChange = (e) => onFilterChange(prev => ({ ...prev, gov: e.target.value }));
+            const resetFilters = () => onFilterChange({ category: 'all', listingType: 'all', gov: 'all' });
+            return React.createElement("div", null,
+                React.createElement("div", { className: "flex flex-wrap gap-2 mb-5 bg-white p-3 rounded-xl shadow-sm filter-buttons" },
+                    categories.map(cat => React.createElement("button", { key: cat.value, onClick: () => handleCategoryChange(cat.value), className: `px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm transition ${filters.category === cat.value ? 'bg-blue-600 text-white' : 'bg-gray-200 hover:bg-gray-300'}` },
+                        React.createElement("i", { className: `fas ${cat.icon} ml-1` }), " ", cat.label
+                    )),
+                    React.createElement("button", { onClick: onAdminClick, className: "bg-red-700 hover:bg-red-800 text-white px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm" },
+                        React.createElement("i", { className: "fas fa-user-shield ml-1" }), " لوحة الأدمن"
+                    )
+                ),
+                React.createElement("div", { className: "bg-white p-3 md:p-4 rounded-xl shadow-sm mb-6 flex flex-wrap gap-3 md:gap-4 items-center justify-between" },
+                    React.createElement("div", { className: "flex gap-2 md:gap-3 flex-wrap" },
+                        React.createElement("div", null,
+                            React.createElement("label", { className: "font-bold ml-2 text-sm md:text-base" }, "نوع العرض:"),
+                            React.createElement("select", { value: filters.listingType, onChange: handleListingTypeChange, className: "border rounded-lg p-1.5 md:p-2 text-sm" },
+                                React.createElement("option", { value: "all" }, "الكل"),
+                                React.createElement("option", { value: "بيع" }, "بيع"),
+                                React.createElement("option", { value: "إيجار" }, "إيجار")
+                            )
+                        ),
+                        React.createElement("div", null,
+                            React.createElement("label", { className: "font-bold ml-2 text-sm md:text-base" }, "المحافظة:"),
+                            React.createElement("select", { value: filters.gov, onChange: handleGovChange, className: "border rounded-lg p-1.5 md:p-2 text-sm" },
+                                React.createElement("option", { value: "all" }, "جميع المحافظات"),
+                                governoratesList.map(g => React.createElement("option", { key: g, value: g }, g))
+                            )
+                        ),
+                        React.createElement("button", { onClick: resetFilters, className: "bg-gray-400 hover:bg-gray-500 text-white px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-sm transition" },
+                            React.createElement("i", { className: "fas fa-undo-alt ml-1" }), " إعادة تعيين"
+                        )
+                    )
+                )
+            );
+        };
+
+        const PropertyCard = ({ property, onClick, currentUser, onDelete }) => {
+            const { id, title, listingType, gov, city, price, seller, images, comments } = property;
+            const imageUrl = images && images[0] ? images[0] : null;
+            const avgRating = comments && comments.length > 0 
+                ? (comments.reduce((sum, c) => sum + c.rating, 0) / comments.length).toFixed(1)
+                : null;
+            const isOwner = currentUser && (currentUser.id === property.sellerId || currentUser.isAdmin);
+            
+            return React.createElement("div", { className: "bg-white rounded-xl shadow-md overflow-hidden card-transition cursor-pointer relative" },
+                isOwner && React.createElement("button", { 
+                    onClick: (e) => { e.stopPropagation(); if (confirm("هل أنت متأكد من حذف هذا العقار؟")) onDelete(property.id); },
+                    className: "absolute top-2 left-2 z-10 bg-red-600 hover:bg-red-700 text-white rounded-full w-8 h-8 flex items-center justify-center shadow-md transition"
+                }, React.createElement("i", { className: "fas fa-trash-alt text-sm" })),
+                React.createElement("div", { onClick: () => onClick(property), className: "cursor-pointer" },
+                    React.createElement("div", { className: "h-48 md:h-52 bg-gray-200 flex items-center justify-center" },
+                        imageUrl ? React.createElement("img", { src: imageUrl, alt: title, className: "h-full w-full object-cover" }) : React.createElement("i", { className: "fas fa-image text-4xl md:text-5xl text-gray-400" })
+                    ),
+                    React.createElement("div", { className: "p-3 md:p-4" },
+                        React.createElement("div", { className: "flex justify-between items-start" },
+                            React.createElement("div", null,
+                                React.createElement("h3", { className: "font-bold text-base md:text-lg" }, title.substring(0,35)),
+                                React.createElement("span", { className: "text-xs text-gray-400" }, `ID: ${id}`)
+                            ),
+                            React.createElement("span", { className: `text-xs px-2 py-1 rounded-full ${listingType === 'بيع' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'}` }, listingType)
+                        ),
+                        React.createElement("div", { className: "flex justify-between items-center mt-1" },
+                            React.createElement("p", { className: "text-gray-600 text-xs md:text-sm" },
+                                React.createElement("i", { className: "fas fa-map-marker-alt ml-1" }), " ", gov, " - ", city
+                            ),
+                            avgRating && React.createElement("div", { className: "flex items-center gap-1" },
+                                React.createElement("i", { className: `fas fa-star ${parseFloat(avgRating) >= 1 ? 'text-yellow-500' : 'text-gray-300'} text-xs` }),
+                                React.createElement("span", { className: "text-xs font-bold" }, avgRating)
+                            )
+                        ),
+                        React.createElement("p", { className: "text-emerald-700 font-bold text-base md:text-lg mt-1" }, price.toLocaleString(), " ج.م"),
+                        React.createElement("div", { className: "flex justify-between items-center mt-3" },
+                            React.createElement("div", { className: "flex items-center gap-2" },
+                                React.createElement("img", { src: seller.avatar || `https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=${encodeURIComponent(seller.name)}`, className: "w-6 h-6 rounded-full object-cover", alt: seller.name }),
+                                React.createElement("span", { className: "text-xs" }, seller.name),
+                                seller.isVerified && React.createElement("i", { className: "fas fa-check-circle text-green-500 text-xs" })
+                            ),
+                            React.createElement("button", { onClick: (e) => { e.stopPropagation(); onClick(property); }, className: "bg-purple-600 hover:bg-purple-700 text-white text-xs px-2 md:px-3 py-1 rounded transition" },
+                                React.createElement("i", { className: "fas fa-handshake ml-1" }), " تفاصيل"
+                            )
+                        )
+                    )
+                )
+            );
+        };
+
+        const PropertyList = ({ properties, onPropertyClick, currentUser, onDeleteProperty }) => {
+            if (properties.length === 0) return React.createElement("div", { className: "text-center py-12 bg-white rounded-xl" },
+                React.createElement("i", { className: "fas fa-building text-5xl text-gray-300 mb-3" }),
+                React.createElement("p", { className: "text-gray-500" }, "لا توجد عقارات متاحة حالياً")
+            );
+            return React.createElement(React.Fragment, null,
+                React.createElement("h2", { className: "text-xl md:text-2xl font-bold mb-3 flex items-center gap-2" },
+                    React.createElement("i", { className: "fas fa-building text-blue-700" }), " العقارات المتاحة"
+                ),
+                React.createElement("div", { className: "property-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6" },
+                    properties.map(prop => React.createElement(PropertyCard, { 
+                        key: prop.id, 
+                        property: prop, 
+                        onClick: onPropertyClick, 
+                        currentUser: currentUser,
+                        onDelete: onDeleteProperty
+                    }))
+                )
+            );
+        };
+        // مودال تفاصيل العقار مع التعليقات والتقييمات
+        const PropertyDetailModal = ({ property, onClose, onRequestMediation, currentUser, onAddComment }) => {
+            const swiperRef = React.useRef(null);
+            const [commentText, setCommentText] = React.useState('');
+            const [commentRating, setCommentRating] = React.useState(5);
+            const [submitting, setSubmitting] = React.useState(false);
+            const [isEditing, setIsEditing] = React.useState(false);
+            const [editedProperty, setEditedProperty] = React.useState(null);
+            
+            React.useEffect(() => {
+            if (swiperRef.current && property) {
+                new Swiper(swiperRef.current, { navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' }, loop: true });
+            }
+            }, [property]);
+            
+            const isOwner = currentUser && (currentUser.id === property.sellerId || currentUser.isAdmin);
+            
+            const handleAddComment = () => {
+            if (!currentUser) {
+                alert("يجب تسجيل الدخول لإضافة تعليق");
+                return;
+            }
+            if (!commentText.trim()) {
+                alert("الرجاء إدخال نص التعليق");
+                return;
+            }
+            setSubmitting(true);
+            const newComment = {
+                id: Date.now(),
+                authorName: currentUser.fullName,
+                authorId: currentUser.id,
+                authorAvatar: currentUser.avatar,
+                text: commentText.trim(),
+                rating: commentRating,
+                date: new Date().toISOString()
+            };
+            onAddComment(property.id, newComment);
+            setCommentText('');
+            setCommentRating(5);
+            setSubmitting(false);
+            };
+            
+            const handleEditStart = () => {
+            setEditedProperty({
+                title: property.title,
+                price: property.price,
+                description: property.description,
+                city: property.city
+            });
+            setIsEditing(true);
+            };
+            
+            if (!property) return null;
+            const { id, title, price, listingType, gov, city, description, seller, images, comments = [] } = property;
+            const avgRating = comments.length > 0 
+            ? (comments.reduce((sum, c) => sum + c.rating, 0) / comments.length).toFixed(1)
+            : null;
+            
+            return React.createElement("div", { className: "fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 md:p-4 overflow-auto" },
+            React.createElement("div", { className: "bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto" },
+                React.createElement("div", { className: "sticky top-0 bg-white p-3 md:p-4 border-b flex justify-between items-center" },
+                React.createElement("h2", { className: "text-xl md:text-2xl font-bold" }, title),
+                React.createElement("button", { onClick: onClose, className: "text-2xl md:text-3xl text-gray-500 hover:text-gray-700" }, "×")
+                ),
+                React.createElement("div", { className: "p-4 md:p-5" },
+                // زر التعديل للبائع
+                isOwner && !isEditing && React.createElement("div", { className: "mb-4 flex gap-2" },
+                    React.createElement("button", { onClick: handleEditStart, className: "bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg text-sm flex items-center gap-2 transition" },
+                    React.createElement("i", { className: "fas fa-edit" }), " تعديل المنشور"
+                    )
+                ),
+                
+                // واجهة التعديل
+                isEditing && editedProperty && React.createElement("div", { className: "bg-amber-50 p-4 rounded-lg mb-4 border-2 border-amber-300" },
+                    React.createElement("h3", { className: "font-bold mb-3 text-amber-900 flex items-center gap-2" }, React.createElement("i", { className: "fas fa-edit" }), " تعديل تفاصيل المنشور"),
+                    React.createElement("div", { className: "space-y-3" },
+                        React.createElement("div", null,
+                            React.createElement("label", { className: "block text-sm font-semibold mb-1 text-amber-900" }, "عنوان العقار"),
+                            React.createElement("input", { type: "text", value: editedProperty.title, onChange: e => setEditedProperty({...editedProperty, title: e.target.value}), placeholder: "عنوان العقار", className: "w-full border border-amber-300 p-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" })
+                        ),
+                        React.createElement("div", { className: "grid grid-cols-2 gap-3" },
+                            React.createElement("div", null,
+                                React.createElement("label", { className: "block text-sm font-semibold mb-1 text-amber-900" }, "السعر"),
+                                React.createElement("input", { type: "number", value: editedProperty.price, onChange: e => setEditedProperty({...editedProperty, price: parseFloat(e.target.value) || 0}), placeholder: "السعر", className: "w-full border border-amber-300 p-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" })
+                            ),
+                            React.createElement("div", null,
+                                React.createElement("label", { className: "block text-sm font-semibold mb-1 text-amber-900" }, "المدينة"),
+                                React.createElement("select", { value: editedProperty.city, onChange: e => setEditedProperty({...editedProperty, city: e.target.value}), className: "w-full border border-amber-300 p-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white" },
+                                    React.createElement("option", { value: "" }, "اختر المدينة"),
+                                    (egyptGovernorates[property.gov] || []).map(city => React.createElement("option", { key: city, value: city }, city))
+                                )
+                            )
+                        ),
+                        React.createElement("div", null,
+                            React.createElement("label", { className: "block text-sm font-semibold mb-1 text-amber-900" }, "وصف العقار"),
+                            React.createElement("textarea", { value: editedProperty.description, onChange: e => setEditedProperty({...editedProperty, description: e.target.value}), placeholder: "وصف العقار بالتفصيل", rows: "3", className: "w-full border border-amber-300 p-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none" })
+                        ),
+                        React.createElement("div", { className: "flex gap-2 pt-2" },
+                            React.createElement("button", { onClick: () => {
+                                if (!editedProperty.title.trim()) {
+                                    alert("الرجاء إدخال عنوان العقار");
+                                    return;
+                                }
+                                const updatedProperty = {
+                                    ...property,
+                                    title: editedProperty.title.trim(),
+                                    price: editedProperty.price || property.price,
+                                    description: editedProperty.description.trim(),
+                                    city: editedProperty.city || property.city
+                                };
+                                const updatedProperties = JSON.parse(localStorage.getItem('afm_props_v12') || '[]');
+                                const index = updatedProperties.findIndex(p => p.id === property.id);
+                                if (index !== -1) {
+                                    updatedProperties[index] = updatedProperty;
+                                    localStorage.setItem('afm_props_v12', JSON.stringify(updatedProperties));
+                                    window.location.reload();
+                                }
+                                setIsEditing(false);
+                            }, className: "bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-4 py-2 rounded-lg text-sm flex-1 font-semibold transition shadow-md flex items-center justify-center gap-2" }, 
+                                React.createElement("i", { className: "fas fa-check-circle" }), " حفظ التعديلات"
+                            ),
+                            React.createElement("button", { onClick: () => setIsEditing(false), className: "bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded-lg text-sm flex-1 font-semibold transition shadow-md flex items-center justify-center gap-2" },
+                                React.createElement("i", { className: "fas fa-times-circle" }), " إلغاء"
+                            )
+                        )
+                    )
+                ),
+                
+                React.createElement("div", { ref: swiperRef, className: "swiper rounded-xl h-56 md:h-72 mb-4" },
+                    React.createElement("div", { className: "swiper-wrapper" },
+                    (images && images.length ? images : []).map((img, idx) => React.createElement("div", { key: idx, className: "swiper-slide" }, React.createElement("img", { src: img, className: "w-full h-56 md:h-72 object-cover" }))),
+                    (!images || images.length === 0) && React.createElement("div", { className: "swiper-slide" }, React.createElement("div", { className: "w-full h-56 md:h-72 bg-gray-200 flex items-center justify-center" }, React.createElement("i", { className: "fas fa-image text-5xl md:text-6xl text-gray-400" })))
+                    ),
+                    React.createElement("div", { className: "swiper-button-next" }),
+                    React.createElement("div", { className: "swiper-button-prev" })
+                ),
+                React.createElement("div", { className: "grid md:grid-cols-2 gap-5" },
+                    React.createElement("div", null,
+                    React.createElement("p", null, React.createElement("strong", null, "رقم العقار (ID):"), " ", id),
+                    React.createElement("p", { className: "mt-2" }, React.createElement("strong", null, "السعر:"), " ", price.toLocaleString(), " ج.م - ", React.createElement("span", { className: `inline-block px-2 py-1 rounded text-sm ${listingType === 'بيع' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'}` }, listingType)),
+                    React.createElement("p", { className: "mt-2" }, React.createElement("strong", null, "الموقع:"), " ", gov, " - ", city),
+                    React.createElement("p", { className: "mt-2" }, React.createElement("strong", null, "الوصف:"), " ", description),
+                    React.createElement("button", { onClick: onRequestMediation, className: "mt-4 bg-purple-600 hover:bg-purple-700 text-white px-4 md:px-5 py-2 rounded-lg flex items-center gap-2 transition text-sm md:text-base" },
+                        React.createElement("i", { className: "fab fa-whatsapp" }), " طلب وساطة عبر واتساب"
+                    )
+                    ),
+                    React.createElement("div", { className: "bg-gray-50 p-4 rounded-xl" },
+                    React.createElement("div", { className: "flex items-center gap-3" },
+                        React.createElement("img", { src: seller.avatar || `https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=${encodeURIComponent(seller.name)}`, className: "w-12 h-12 rounded-full object-cover border-2 border-green-500" }),
+                        React.createElement("div", null,
+                        React.createElement("p", { className: "font-bold flex items-center gap-2" }, seller.name, seller.isVerified && React.createElement("span", { className: "inline-flex items-center bg-green-500 text-white rounded-full px-2 py-0.5 text-xs gap-1" }, React.createElement("i", { className: "fas fa-check-circle" }), " موثق")),
+                        React.createElement("p", { className: "text-sm text-gray-500 mt-1" }, React.createElement("i", { className: "fas fa-shield-alt ml-1 text-amber-500" }), " رقم البائع وواتساب: ", React.createElement("span", { className: "text-red-500 font-bold" }, "محمي"), " (يظهر فقط للإدارة)")
+                        )
+                    ),
+                    React.createElement("div", { className: "mt-4 text-xs text-gray-400 border-t pt-3" }, 
+                        "ملاحظة: رقم البائع وواتساب غير ظاهرين. سيتم إرسال طلبك مع رقم العقار (ID) إلى إدارة المنصة عبر واتساب."
+                    )
+                    )
+                ),
+                // قسم التعليقات والتقييمات
+                React.createElement("div", { className: "mt-6 border-t pt-4" },
+                    React.createElement("h3", { className: "text-lg font-bold mb-3 flex items-center gap-2" },
+                    React.createElement("i", { className: "fas fa-comments text-blue-600" }), " التعليقات والتقييمات ",
+                    avgRating && React.createElement("span", { className: "text-sm bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full" }, `⭐ ${avgRating} / 5`)
+                    ),
+                    // إضافة تعليق جديد
+                    React.createElement("div", { className: "bg-blue-50 p-3 rounded-lg mb-4" },
+                    React.createElement("p", { className: "font-semibold mb-2" }, "أضف تقييمك وتعليقك:"),
+                    React.createElement("div", { className: "flex items-center gap-2 mb-2" },
+                        React.createElement("span", { className: "text-sm" }, "تقييمك:"),
+                        [1,2,3,4,5].map(star => React.createElement("i", { key: star, onClick: () => setCommentRating(star), className: `fas fa-star cursor-pointer transition ${star <= commentRating ? 'text-yellow-500' : 'text-gray-300'} text-xl` }))
+                    ),
+                    React.createElement("textarea", { value: commentText, onChange: e => setCommentText(e.target.value), placeholder: "اكتب تعليقك هنا...", rows: "2", className: "w-full border p-2 rounded text-sm mb-2" }),
+                    React.createElement("button", { onClick: handleAddComment, disabled: submitting, className: `bg-blue-600 hover:bg-blue-700 text-white px-4 py-1 rounded text-sm transition ${submitting ? 'opacity-50' : ''}` }, submitting ? "جاري النشر..." : "نشر التعليق")
+                    ),
+                    // عرض التعليقات
+                    React.createElement("div", { className: "space-y-3 max-h-80 overflow-y-auto" },
+                    comments.length === 0 ? React.createElement("p", { className: "text-gray-500 text-center py-4" }, "لا توجد تعليقات بعد. كن أول من يقيّم!" ) :
+                    comments.slice().reverse().map(comment => React.createElement("div", { key: comment.id, className: "bg-white border rounded-lg p-3 shadow-sm" },
+                        React.createElement("div", { className: "flex items-center gap-2 mb-2" },
+                        React.createElement("img", { src: comment.authorAvatar || `https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=${encodeURIComponent(comment.authorName)}`, className: "w-6 h-6 rounded-full object-cover" }),
+                        React.createElement("span", { className: "font-bold text-sm" }, comment.authorName),
+                        React.createElement("div", { className: "flex items-center gap-0.5 mr-2" },
+                            [1,2,3,4,5].map(star => React.createElement("i", { key: star, className: `fas fa-star text-xs ${star <= comment.rating ? 'text-yellow-500' : 'text-gray-300'}` }))
+                        ),
+                        React.createElement("span", { className: "text-xs text-gray-400 mr-auto" }, new Date(comment.date).toLocaleDateString())
+                        ),
+                        React.createElement("p", { className: "text-gray-700 text-sm" }, comment.text)
+                    ))
+                    )
+                )
+                )
+            )
+            );
+        };
+
+        const ProfileModal = ({ user, onUpdateProfile, onClose, showToast }) => {
+            const [formData, setFormData] = React.useState({
+                fullName: user.fullName,
+                password: user.password,
+                avatar: user.avatar
+            });
+            const [avatarPreview, setAvatarPreview] = React.useState(user.avatar);
+            const [loading, setLoading] = React.useState(false);
+            
+            const handleChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({ ...prev, [name]: value }));
+            };
+            
+            const handleAvatarChange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        setAvatarPreview(ev.target.result);
+                        setFormData(prev => ({ ...prev, avatar: ev.target.result }));
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (!formData.fullName.trim() || !formData.password.trim()) {
+                    showToast("الاسم وكلمة المرور مطلوبة", "red");
+                    return;
+                }
+                setLoading(true);
+                setTimeout(() => {
+                    const updatedUser = { 
+                        ...user, 
+                        fullName: formData.fullName,
+                        password: formData.password,
+                        avatar: formData.avatar
+                    };
+                    onUpdateProfile(updatedUser);
+                    showToast("✓ تم تحديث الملف الشخصي بنجاح", "green");
+                    setLoading(false);
+                    onClose();
+                }, 500);
+            };
+            
+            return React.createElement("div", { className: "fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 md:p-4" },
+                React.createElement("div", { className: "bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto" },
+                    React.createElement("div", { className: "sticky top-0 bg-white p-3 md:p-4 border-b flex justify-between items-center" },
+                        React.createElement("h3", { className: "text-lg md:text-xl font-bold" }, React.createElement("i", { className: "fas fa-user-edit ml-2" }), " تعديل الملف الشخصي"),
+                        React.createElement("button", { onClick: onClose, className: "text-gray-500 text-2xl" }, "×")
+                    ),
+                    React.createElement("form", { onSubmit: handleSubmit, className: "p-4 md:p-5 space-y-3" },
+                        React.createElement("div", { className: "flex justify-center mb-3" },
+                            React.createElement("img", { src: avatarPreview || "https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=User", className: "w-24 h-24 rounded-full object-cover border-4 border-blue-500" })
+                        ),
+                        React.createElement("label", { className: "block text-sm font-semibold" }, "الصورة الشخصية"),
+                        React.createElement("input", { type: "file", accept: "image/*", onChange: handleAvatarChange, className: "w-full border p-2 rounded text-sm mb-2" }),
+                        React.createElement("input", { type: "text", name: "fullName", value: formData.fullName, onChange: handleChange, placeholder: "الاسم الكامل", className: "w-full border p-2 rounded text-sm", required: true }),
+                        React.createElement("div", { className: "bg-gray-100 p-2 rounded text-sm text-gray-500 mb-2" },
+                            React.createElement("i", { className: "fas fa-info-circle ml-1" }), " لا يمكن تعديل رقم الهاتف والرقم القومي وصورة البطاقة لأسباب أمنية"
+                        ),
+                        React.createElement("div", { className: "text-sm text-gray-600 mb-2" },
+                            React.createElement("strong", null, "رقم الهاتف: "), user.phone
+                        ),
+                        React.createElement("div", { className: "text-sm text-gray-600 mb-2" },
+                            React.createElement("strong", null, "الرقم القومي: "), user.nationalId
+                        ),
+                        React.createElement("input", { type: "password", name: "password", value: formData.password, onChange: handleChange, placeholder: "كلمة المرور الجديدة", className: "w-full border p-2 rounded text-sm", required: true }),
+                        React.createElement("button", { type: "submit", disabled: loading, className: `bg-blue-600 hover:bg-blue-700 w-full text-white py-2 rounded-lg font-bold transition ${loading ? 'opacity-50' : ''}` }, loading ? "جاري الحفظ..." : "حفظ التغييرات")
+                    )
+                )
+            );
+        };
+
+        const AddPropertyModal = ({ currentUser, onClose, onAddProperty, showToast }) => {
+            const [formData, setFormData] = React.useState({ title: '', category: '', listingType: 'بيع', price: '', gov: '', city: '', description: '', images: [], sellerName: currentUser?.fullName || '', sellerPhone: currentUser?.phone || '', sellerWhatsapp: currentUser?.phone || '', sellerAvatar: null });
+            const [cities, setCities] = React.useState([]);
+            const [imagePreviews, setImagePreviews] = React.useState([]);
+            const [loading, setLoading] = React.useState(false);
+            const handleChange = (e) => { const { name, value } = e.target; setFormData(prev => ({ ...prev, [name]: value })); if (name === 'gov') { setCities(egyptGovernorates[value] || []); setFormData(prev => ({ ...prev, city: '' })); } };
+            const handleImages = (e) => {
+                const files = Array.from(e.target.files);
+                const previews = [];
+                const promises = files.map(file => new Promise((resolve) => { const reader = new FileReader(); reader.onload = (ev) => { previews.push(ev.target.result); resolve(ev.target.result); }; reader.readAsDataURL(file); }));
+                Promise.all(promises).then(images => { setFormData(prev => ({ ...prev, images })); setImagePreviews(previews); });
+            };
+            const handleAvatar = (e) => { const file = e.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = (ev) => setFormData(prev => ({ ...prev, sellerAvatar: ev.target.result })); reader.readAsDataURL(file); } };
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                if (!currentUser) { showToast("يجب تسجيل الدخول أولاً", "red"); return; }
+                const { title, category, listingType, price, gov, city, description, images, sellerName, sellerPhone, sellerWhatsapp, sellerAvatar } = formData;
+                if (!title || !category || !price || !gov || !city || !description || !sellerName || !sellerPhone) { showToast("يرجى ملء جميع الحقول المطلوبة", "red"); return; }
+                setLoading(true);
+                await new Promise(r => setTimeout(r, 300));
+                const newProperty = { 
+                    id: Date.now(), 
+                    title, 
+                    category, 
+                    listingType, 
+                    price: parseFloat(price), 
+                    gov, 
+                    city, 
+                    description, 
+                    images, 
+                    seller: { 
+                        name: sellerName, 
+                        phone: sellerPhone, 
+                        whatsapp: sellerWhatsapp, 
+                        avatar: sellerAvatar || currentUser.avatar || `https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=${encodeURIComponent(sellerName)}`, 
+                        isVerified: currentUser.isVerified || false 
+                    }, 
+                    sellerId: currentUser.id, 
+                    status: 'available',
+                    comments: [] 
+                };
+                const success = onAddProperty(newProperty);
+                setLoading(false);
+                if (success) onClose();
+            };
+            if (!currentUser) return null;
+            return React.createElement("div", { className: "fixed inset-0 z-50 overflow-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 md:p-4" },
+                React.createElement("div", { className: "bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" },
+                    React.createElement("div", { className: "sticky top-0 bg-white p-3 md:p-4 border-b flex justify-between items-center" },
+                        React.createElement("h3", { className: "text-lg md:text-xl font-bold" }, React.createElement("i", { className: "fas fa-plus-circle ml-2" }), " إضافة عقار جديد"),
+                        React.createElement("button", { onClick: onClose, className: "text-gray-500 text-2xl" }, "×")
+                    ),
+                    React.createElement("form", { onSubmit: handleSubmit, className: "p-4 md:p-5 space-y-3 md:space-y-4" },
+                        React.createElement("input", { type: "text", name: "title", value: formData.title, onChange: handleChange, placeholder: "عنوان العقار", className: "w-full border p-2 rounded text-sm md:text-base", required: true }),
+                        React.createElement("select", { name: "category", value: formData.category, onChange: handleChange, className: "w-full border p-2 rounded text-sm md:text-base", required: true },
+                            React.createElement("option", { value: "" }, "اختر القسم"),
+                            React.createElement("option", { value: "سكن طلابي" }, "سكن طلابي"),
+                            React.createElement("option", { value: "سكن أهلي" }, "سكن أهلي"),
+                            React.createElement("option", { value: "سكن طلابي فاخر" }, "طلابي فاخر"),
+                            React.createElement("option", { value: "سكن طلابي اقتصادي" }, "طلابي اقتصادي"),
+                            React.createElement("option", { value: "فلل وعمارات" }, "فلل وعمارات")
+                        ),
+                        React.createElement("div", { className: "flex gap-2" },
+                            React.createElement("select", { name: "listingType", value: formData.listingType, onChange: handleChange, className: "w-1/2 border p-2 rounded text-sm md:text-base" },
+                                React.createElement("option", { value: "بيع" }, "بيع"),
+                                React.createElement("option", { value: "إيجار" }, "إيجار")
+                            ),
+                            React.createElement("input", { type: "number", name: "price", value: formData.price, onChange: handleChange, placeholder: "السعر", className: "w-1/2 border p-2 rounded text-sm md:text-base", required: true })
+                        ),
+                        React.createElement("div", { className: "flex gap-2" },
+                            React.createElement("select", { name: "gov", value: formData.gov, onChange: handleChange, className: "w-1/2 border p-2 rounded text-sm md:text-base", required: true },
+                                React.createElement("option", { value: "" }, "المحافظة"),
+                                governoratesList.map(g => React.createElement("option", { key: g, value: g }, g))
+                            ),
+                            React.createElement("select", { name: "city", value: formData.city, onChange: handleChange, className: "w-1/2 border p-2 rounded text-sm md:text-base", required: true, disabled: !formData.gov },
+                                React.createElement("option", { value: "" }, "المدينة"),
+                                cities.map(c => React.createElement("option", { key: c, value: c }, c))
+                            )
+                        ),
+                        React.createElement("textarea", { name: "description", value: formData.description, onChange: handleChange, placeholder: "وصف العقار بالتفصيل", rows: "3", className: "border p-2 rounded text-sm md:text-base", required: true }),
+                        React.createElement("div", null,
+                            React.createElement("label", { className: "block text-sm font-bold mb-1" }, "صور العقار (اختر عدة صور)"),
+                            React.createElement("input", { type: "file", multiple: true, accept: "image/*", onChange: handleImages, className: "w-full border p-2 rounded text-sm" }),
+                            React.createElement("div", { className: "flex gap-2 mt-2 flex-wrap" }, imagePreviews.map((src, idx) => React.createElement("img", { key: idx, src: src, className: "w-14 h-14 md:w-16 md:h-16 object-cover rounded border" })))
+                        ),
+                        React.createElement("div", { className: "border-t pt-3 bg-gray-50 p-3 rounded" },
+                            React.createElement("p", { className: "font-bold text-sm md:text-base" }, React.createElement("i", { className: "fas fa-user-check ml-1" }), " بيانات البائع"),
+                            React.createElement("input", { type: "text", name: "sellerName", value: formData.sellerName, onChange: handleChange, placeholder: "الاسم الكامل", className: "w-full border p-2 rounded mt-2 text-sm md:text-base", required: true }),
+                            React.createElement("input", { type: "tel", name: "sellerPhone", value: formData.sellerPhone, onChange: handleChange, placeholder: "رقم الهاتف", className: "w-full border p-2 rounded mt-2 text-sm md:text-base", required: true }),
+                            React.createElement("input", { type: "text", name: "sellerWhatsapp", value: formData.sellerWhatsapp, onChange: handleChange, placeholder: "واتساب (اختياري)", className: "w-full border p-2 rounded mt-2 text-sm md:text-base" }),
+                            React.createElement("label", { className: "block mt-2 text-sm" }, "صورة شخصية للبائع (اختياري)"),
+                            React.createElement("input", { type: "file", accept: "image/*", onChange: handleAvatar, className: "w-full border p-2 rounded text-sm" })
+                        ),
+                        React.createElement("button", { type: "submit", disabled: loading, className: `bg-green-600 hover:bg-green-700 w-full text-white py-2 rounded-lg font-bold transition ${loading ? 'opacity-50 cursor-not-allowed' : ''}` }, loading ? "جاري النشر..." : "نشر العقار")
+                    )
+                )
+            );
+        };
+
+        const AuthModal = ({ users, onLogin, onRegister, onClose, showToast, openLoginWithData }) => {
+            const [isLogin, setIsLogin] = React.useState(true);
+            const [loginData, setLoginData] = React.useState({ phone: '', password: '' });
+            const [registerData, setRegisterData] = React.useState({ fullName: '', phone: '', password: '', nationalId: '', idCardImage: null, avatar: null });
+            const [idPreview, setIdPreview] = React.useState(null);
+            const [avatarPreview, setAvatarPreview] = React.useState(null);
+            const [loading, setLoading] = React.useState(false);
+            
+            React.useEffect(() => {
+                if (openLoginWithData && openLoginWithData.phone && openLoginWithData.password) {
+                    setIsLogin(true);
+                    setLoginData({ phone: openLoginWithData.phone, password: openLoginWithData.password });
+                }
+            }, [openLoginWithData]);
+            
+            const handleLogin = () => {
+                const { phone, password } = loginData;
+                if (!phone || !password) {
+                    showToast("الرجاء إدخال رقم الهاتف وكلمة المرور", "red");
+                    return;
+                }
+                const user = users.find(u => u.phone === phone && u.password === password);
+                if (user) {
+                    onLogin(user);
+                    onClose();
+                } else {
+                    showToast("رقم الهاتف أو كلمة المرور غير صحيحة", "red");
+                }
+            };
+            
+            const handleRegister = () => {
+                const { fullName, phone, password, nationalId, idCardImage } = registerData;
+                if (!fullName || !phone || !password || !nationalId || !idCardImage) {
+                    showToast("جميع الحقول وصورة البطاقة مطلوبة", "red");
+                    return;
+                }
+                if (users.some(u => u.phone === phone)) {
+                    showToast("رقم الهاتف مسجل مسبقاً", "red");
+                    return;
+                }
+                setLoading(true);
+                setTimeout(() => {
+                    const newUser = { 
+                        id: Date.now(), 
+                        fullName, 
+                        phone, 
+                        password, 
+                        nationalId, 
+                        idCardImage, 
+                        avatar: registerData.avatar || `https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=${encodeURIComponent(fullName)}`, 
+                        isVerified: true, 
+                        isAdmin: false,
+                        isNewUser: true
+                    };
+                    onRegister(newUser);
+                    showToast("✓ تم تسجيل الحساب بنجاح! الرجاء تسجيل الدخول", "green");
+                    setLoading(false);
+                    if (typeof onClose === 'function') onClose();
+                    if (typeof openLoginWithData?.callback === 'function') {
+                        openLoginWithData.callback(phone, password);
+                    }
+                }, 500);
+            };
+            
+            const handleIdImage = (e) => { 
+                const file = e.target.files[0]; 
+                if (file) { 
+                    const reader = new FileReader(); 
+                    reader.onload = (ev) => { 
+                        setIdPreview(ev.target.result); 
+                        setRegisterData(prev => ({ ...prev, idCardImage: ev.target.result })); 
+                    }; 
+                    reader.readAsDataURL(file); 
+                } 
+            };
+            
+            const handleAvatarImage = (e) => { 
+                const file = e.target.files[0]; 
+                if (file) { 
+                    const reader = new FileReader(); 
+                    reader.onload = (ev) => { 
+                        setAvatarPreview(ev.target.result); 
+                        setRegisterData(prev => ({ ...prev, avatar: ev.target.result })); 
+                    }; 
+                    reader.readAsDataURL(file); 
+                } 
+            };
+            
+            return React.createElement("div", { className: "fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 md:p-4" },
+                React.createElement("div", { className: "bg-white rounded-2xl w-full max-w-md" },
+                    React.createElement("div", { className: "flex justify-between items-center p-3 md:p-4 border-b" },
+                        React.createElement("h3", { className: "text-lg md:text-xl font-bold" }, isLogin ? "دخول" : "حساب جديد"),
+                        React.createElement("button", { onClick: onClose, className: "text-gray-500 text-2xl" }, "×")
+                    ),
+                    React.createElement("div", { className: "p-4 md:p-5" },
+                        React.createElement("div", { className: "flex gap-2 mb-4" },
+                            React.createElement("button", { onClick: () => setIsLogin(true), className: `flex-1 py-2 rounded transition ${isLogin ? 'bg-blue-600 text-white' : 'bg-gray-200'}` }, "دخول"),
+                            React.createElement("button", { onClick: () => setIsLogin(false), className: `flex-1 py-2 rounded transition ${!isLogin ? 'bg-blue-600 text-white' : 'bg-gray-200'}` }, "حساب جديد")
+                        ),
+                        isLogin ? React.createElement("div", null,
+                            React.createElement("input", { type: "tel", placeholder: "رقم الهاتف", value: loginData.phone, onChange: e => setLoginData({...loginData, phone: e.target.value}), className: "w-full border p-2 rounded mb-3 text-sm md:text-base" }),
+                            React.createElement("input", { type: "password", placeholder: "كلمة المرور", value: loginData.password, onChange: e => setLoginData({...loginData, password: e.target.value}), className: "w-full border p-2 rounded mb-4 text-sm md:text-base" }),
+                            React.createElement("button", { onClick: handleLogin, className: "bg-indigo-600 hover:bg-indigo-700 w-full text-white py-2 rounded transition" }, "دخول")
+                        ) : React.createElement("div", null,
+                            React.createElement("input", { type: "text", placeholder: "الاسم الكامل", value: registerData.fullName, onChange: e => setRegisterData({...registerData, fullName: e.target.value}), className: "w-full border p-2 rounded mb-2 text-sm md:text-base" }),
+                            React.createElement("input", { type: "tel", placeholder: "رقم الهاتف", value: registerData.phone, onChange: e => setRegisterData({...registerData, phone: e.target.value}), className: "w-full border p-2 rounded mb-2 text-sm md:text-base" }),
+                            React.createElement("input", { type: "password", placeholder: "كلمة المرور", value: registerData.password, onChange: e => setRegisterData({...registerData, password: e.target.value}), className: "w-full border p-2 rounded mb-2 text-sm md:text-base" }),
+                            React.createElement("input", { type: "text", placeholder: "الرقم القومي", value: registerData.nationalId, onChange: e => setRegisterData({...registerData, nationalId: e.target.value}), className: "w-full border p-2 rounded mb-2 text-sm md:text-base" }),
+                            React.createElement("label", { className: "block text-sm font-semibold mb-1" }, "صورة البطاقة (للتوثيق)"),
+                            React.createElement("input", { type: "file", accept: "image/*", onChange: handleIdImage, className: "w-full border p-2 rounded mb-2 text-sm" }),
+                            idPreview && React.createElement("img", { src: idPreview, className: "w-20 h-20 object-cover rounded mb-2" }),
+                            React.createElement("label", { className: "block text-sm font-semibold mb-1" }, "صورة شخصية"),
+                            React.createElement("input", { type: "file", accept: "image/*", onChange: handleAvatarImage, className: "w-full border p-2 rounded mb-3 text-sm" }),
+                            avatarPreview && React.createElement("img", { src: avatarPreview, className: "w-12 h-12 rounded-full object-cover mb-2" }),
+                            React.createElement("button", { onClick: handleRegister, disabled: loading, className: `bg-emerald-600 hover:bg-emerald-700 w-full text-white py-2 rounded transition ${loading ? 'opacity-50' : ''}` }, loading ? "جاري التسجيل..." : "إنشاء حساب موثق")
+                        )
+                    )
+                )
+            );
+        };
+
+        const MediationModal = ({ property, onClose, onSubmit, showToast, isUserBlocked }) => {
+            const [userName, setUserName] = React.useState('');
+            const [userPhone, setUserPhone] = React.useState('');
+            const [message, setMessage] = React.useState('');
+            const [loading, setLoading] = React.useState(false);
+            
+            const handleSubmit = () => {
+                if (isUserBlocked) {
+                    showToast("⚠️ تم حظر حسابك بسبب سلوك غير لائق. لا يمكنك طلب وساطة.", "red");
+                    return;
+                }
+                if (!userName.trim() || !userPhone.trim()) { showToast("يرجى إدخال اسمك ورقم هاتفك", "red"); return; }
+                setLoading(true);
+                const request = { 
+                    id: Date.now(), 
+                    propertyId: property.id, 
+                    propertyTitle: property.title, 
+                    propertyDetails: property.description, 
+                    propertyPrice: property.price, 
+                    propertyLocation: `${property.gov} - ${property.city}`, 
+                    sellerName: property.seller.name, 
+                    sellerPhone: property.seller.phone, 
+                    sellerWhatsapp: property.seller.whatsapp || property.seller.phone, 
+                    buyerName: userName, 
+                    buyerPhone: userPhone, 
+                    message: message, 
+                    status: 'pending', 
+                    date: new Date().toISOString() 
+                };
+                onSubmit(request);
+                sendWhatsAppMediation(property.id, property.title, property.gov, property.city, property.price, property.listingType, userName, userPhone, message);
+                showToast("✓ تم إرسال طلب الوساطة عبر واتساب", "green");
+                setLoading(false);
+                onClose();
+            };
+            
+            return React.createElement("div", { className: "fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 md:p-4" },
+                React.createElement("div", { className: "bg-white rounded-2xl w-full max-w-md" },
+                    React.createElement("div", { className: "p-5 md:p-6" },
+                        React.createElement("h3", { className: "text-lg md:text-xl font-bold mb-3 flex items-center gap-2" }, React.createElement("i", { className: "fab fa-whatsapp text-green-600" }), " طلب وساطة عبر واتساب"),
+                        React.createElement("p", { className: "text-gray-700 text-sm mb-4" }, "سيتم إرسال رقم العقار (ID) وبياناتك عبر واتساب إلى إدارة المنصة."),
+                        React.createElement("div", { className: "bg-blue-50 p-2 rounded mb-3 text-center" },
+                            React.createElement("span", { className: "text-xs text-blue-700" }, "🆔 رقم العقار: ", property.id)
+                        ),
+                        React.createElement("input", { type: "text", placeholder: "اسمك الكامل", value: userName, onChange: e => setUserName(e.target.value), className: "w-full border p-2 rounded mb-3 text-sm md:text-base", required: true }),
+                        React.createElement("input", { type: "tel", placeholder: "رقم هاتفك للتواصل", value: userPhone, onChange: e => setUserPhone(e.target.value), className: "w-full border p-2 rounded mb-3 text-sm md:text-base", required: true }),
+                        React.createElement("textarea", { placeholder: "رسالة إضافية (اختياري)", rows: "2", value: message, onChange: e => setMessage(e.target.value), className: "w-full border p-2 rounded mb-4 text-sm" }),
+                        React.createElement("button", { onClick: handleSubmit, disabled: loading, className: `bg-green-600 hover:bg-green-700 w-full text-white py-2 rounded-lg flex items-center justify-center gap-2 transition ${loading ? 'opacity-50' : ''}` },
+                            loading ? "جاري الإرسال..." : React.createElement(React.Fragment, null, React.createElement("i", { className: "fab fa-whatsapp" }), " إرسال طلب واتساب")
+                        ),
+                        React.createElement("button", { onClick: onClose, className: "mt-3 text-gray-500 w-full text-center text-sm" }, "إلغاء")
+                    )
+                )
+            );
+        };
+
+        const AdminPanel = ({ mediationRequests, salesHistory, commissionPercent, onUpdateCommission, onCompleteMediation, onDeleteMediation, onClose, blockedUsers, onBlockUser, onUnblockUser, users }) => {
+            const [newCommission, setNewCommission] = React.useState(commissionPercent);
+            const [isAuthenticated, setIsAuthenticated] = React.useState(false);
+            const [passwordInput, setPasswordInput] = React.useState('');
+            const [error, setError] = React.useState('');
+            const [showBlockModal, setShowBlockModal] = React.useState(false);
+            const [blockPhone, setBlockPhone] = React.useState('');
+            const [blockReason, setBlockReason] = React.useState('');
+            
+            const handleLogin = () => {
+            if (passwordInput === ADMIN_PASSWORD) {
+                setIsAuthenticated(true);
+                setError('');
+            } else {
+                setError('كلمة المرور غير صحيحة! هذه اللوحة خاصة بصاحب المنصة فقط.');
+            }
+            };
+            
+            const handleBlockSubmit = () => {
+            if (!blockPhone.trim()) { alert("الرجاء إدخال رقم هاتف المستخدم"); return; }
+            const userToBlock = users.find(u => u.phone === blockPhone);
+            const blockEntry = {
+                id: Date.now(),
+                phone: blockPhone,
+                name: userToBlock?.fullName || "غير معروف",
+                reason: blockReason || "نصاب / احتيال",
+                date: new Date().toISOString()
+            };
+            onBlockUser(blockEntry);
+            setShowBlockModal(false);
+            setBlockPhone('');
+            setBlockReason('');
+            };
+            
+            if (!isAuthenticated) {
+            return React.createElement("div", { className: "fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" },
+                React.createElement("div", { className: "bg-white rounded-2xl w-full max-w-md p-6" },
+                React.createElement("h3", { className: "text-xl font-bold mb-4 text-center" }, "🔐 لوحة الأدمن - دخول محمي"),
+                React.createElement("p", { className: "text-gray-600 text-center mb-4" }, "هذه اللوحة خاصة بصاحب المنصة فقط."),
+                React.createElement("input", { type: "password", placeholder: "كلمة المرور", value: passwordInput, onChange: e => setPasswordInput(e.target.value), className: "w-full border p-2 rounded mb-3", onKeyPress: (e) => e.key === 'Enter' && handleLogin() }),
+                error && React.createElement("p", { className: "text-red-500 text-sm mb-3" }, error),
+                React.createElement("button", { onClick: handleLogin, className: "bg-red-600 hover:bg-red-700 w-full text-white py-2 rounded transition" }, "دخول"),
+                React.createElement("button", { onClick: onClose, className: "mt-3 text-gray-500 w-full text-center" }, "إلغاء")
+                )
+            );
+            }
+            
+            const pendingRequests = mediationRequests.filter(r => r.status === 'pending');
+            const handleSaveCommission = () => onUpdateCommission(parseFloat(newCommission));
+            
+            return React.createElement("div", { className: "fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-auto" },
+            React.createElement("div", { className: "bg-white rounded-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto" },
+                React.createElement("div", { className: "sticky top-0 bg-white p-4 border-b flex justify-between items-center" },
+                React.createElement("h2", { className: "text-xl md:text-2xl font-bold text-red-800" }, React.createElement("i", { className: "fas fa-chart-line ml-2" }), " لوحة تحكم الأدمن"),
+                React.createElement("button", { onClick: onClose, className: "text-gray-500 text-2xl" }, "×")
+                ),
+                React.createElement("div", { className: "p-4 md:p-5" },
+                // قسم إحصائيات المستخدمين
+                React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-4 mb-6" },
+                    React.createElement("div", { className: "bg-blue-50 border-2 border-blue-300 rounded-lg p-4" },
+                    React.createElement("p", { className: "text-gray-600 text-sm font-semibold" }, React.createElement("i", { className: "fas fa-users ml-2 text-blue-600" }), "عدد المستخدمين"),
+                    React.createElement("p", { className: "text-3xl font-bold text-blue-700 mt-2" }, users.length)
+                    ),
+                    React.createElement("div", { className: "bg-green-50 border-2 border-green-300 rounded-lg p-4" },
+                    React.createElement("p", { className: "text-gray-600 text-sm font-semibold" }, React.createElement("i", { className: "fas fa-check-circle ml-2 text-green-600" }), "المستخدمين النشطين"),
+                    React.createElement("p", { className: "text-3xl font-bold text-green-700 mt-2" }, users.filter(u => !u.isAdmin).length)
+                    ),
+                    React.createElement("div", { className: "bg-red-50 border-2 border-red-300 rounded-lg p-4" },
+                    React.createElement("p", { className: "text-gray-600 text-sm font-semibold" }, React.createElement("i", { className: "fas fa-ban ml-2 text-red-600" }), "المستخدمين المحظورين"),
+                    React.createElement("p", { className: "text-3xl font-bold text-red-700 mt-2" }, blockedUsers.length)
+                    )
+                ),
+                // قسم عرض المستخدمين
+                React.createElement("h3", { className: "text-lg md:text-xl font-bold mb-3 text-blue-700" }, React.createElement("i", { className: "fas fa-users ml-1" }), " قائمة المستخدمين المسجلين"),
+                React.createElement("div", { className: "overflow-x-auto mb-6" },
+                    React.createElement("table", { className: "min-w-full border text-sm bg-white" },
+                    React.createElement("thead", { className: "bg-blue-100" },
+                        React.createElement("tr", null,
+                        React.createElement("th", { className: "p-2 border text-right" }, "الرقم"),
+                        React.createElement("th", { className: "p-2 border text-right" }, "الاسم الكامل"),
+                        React.createElement("th", { className: "p-2 border text-right" }, "رقم الهاتف"),
+                        React.createElement("th", { className: "p-2 border text-right" }, "النوع"),
+                        React.createElement("th", { className: "p-2 border text-right" }, "الحالة"),
+                        React.createElement("th", { className: "p-2 border text-right" }, "تاريخ التسجيل")
+                        )
+                    ),
+                    React.createElement("tbody", null,
+                        users.map((user, idx) => React.createElement("tr", { key: user.id, className: "border-b hover:bg-gray-50" },
+                        React.createElement("td", { className: "p-2" }, idx + 1),
+                        React.createElement("td", { className: "p-2 font-semibold" }, React.createElement("div", { className: "flex items-center gap-2" }, React.createElement("img", { src: user.avatar, className: "w-6 h-6 rounded-full object-cover" }), user.fullName)),
+                        React.createElement("td", { className: "p-2 font-mono" }, user.phone),
+                        React.createElement("td", { className: "p-2" }, React.createElement("span", { className: `inline-block px-2 py-1 rounded text-xs font-bold ${user.isAdmin ? 'bg-red-200 text-red-700' : 'bg-green-200 text-green-700'}` }, user.isAdmin ? "مسؤول" : "مستخدم عادي")),
+                        React.createElement("td", { className: "p-2" }, React.createElement("span", { className: `inline-block px-2 py-1 rounded text-xs font-bold ${user.isVerified ? 'bg-yellow-200 text-yellow-700' : 'bg-gray-200 text-gray-700'}` }, user.isVerified ? "موثق ✓" : "غير موثق")),
+                        React.createElement("td", { className: "p-2 text-xs" }, new Date(user.id).toLocaleDateString('ar-EG'))
+                        ))
+                    )
+                    )
+                ),
+                
+                // طلبات الوساطة
+                React.createElement("h3", { className: "text-lg md:text-xl font-bold mb-3 text-purple-700" }, React.createElement("i", { className: "fas fa-handshake ml-1" }), " طلبات الوساطة"),
+                pendingRequests.length === 0 ? React.createElement("p", { className: "text-gray-500" }, "لا توجد طلبات معلقة") : React.createElement("div", { className: "overflow-x-auto" },
+                    React.createElement("table", { className: "min-w-full border text-sm" },
+                    React.createElement("thead", { className: "bg-purple-100" },
+                        React.createElement("tr", null,
+                        React.createElement("th", { className: "p-2 border" }, "رقم العقار"),
+                        React.createElement("th", { className: "p-2 border" }, "المرسل"),
+                        React.createElement("th", { className: "p-2 border" }, "رقم المرسل"),
+                        React.createElement("th", { className: "p-2 border" }, "العقار"),
+                        React.createElement("th", { className: "p-2 border" }, "بيانات البائع"),
+                        React.createElement("th", { className: "p-2 border" }, "إجراءات"),
+                        React.createElement("th", { className: "p-2 border" }, "حظر")
+                        )
+                    ),
+                    React.createElement("tbody", null,
+                        pendingRequests.map(req => React.createElement("tr", { key: req.id, className: "border-b" },
+                        React.createElement("td", { className: "p-2 font-mono" }, req.propertyId),
+                        React.createElement("td", { className: "p-2" }, req.buyerName),
+                        React.createElement("td", { className: "p-2" }, req.buyerPhone),
+                        React.createElement("td", { className: "p-2" }, req.propertyTitle),
+                        React.createElement("td", { className: "p-2 text-sm" }, `البائع: ${req.sellerName}`, React.createElement("br", null), `هاتف: ${req.sellerPhone}`, React.createElement("br", null), `واتساب: ${req.sellerWhatsapp}`),
+                        React.createElement("td", { className: "p-2" },
+                            React.createElement("button", { onClick: () => onCompleteMediation(req), className: "bg-green-600 text-white px-2 py-1 rounded text-xs ml-1" }, "تم التواصل"),
+                            React.createElement("button", { onClick: () => onDeleteMediation(req.id), className: "bg-red-500 text-white px-2 py-1 rounded text-xs" }, "حذف")
+                        ),
+                        React.createElement("td", { className: "p-2" },
+                            React.createElement("button", { onClick: () => { setBlockPhone(req.buyerPhone); setBlockReason("نصاب - طلب وساطة وهمي"); setShowBlockModal(true); }, className: "bg-orange-500 text-white px-2 py-1 rounded text-xs" }, "حظر المشتري")
+                        )
+                        ))
+                    )
+                    )
+                ),
+                // المبيعات
+                React.createElement("h3", { className: "text-lg md:text-xl font-bold mt-6 mb-3" }, "المبيعات المكتملة"),
+                salesHistory.length === 0 ? React.createElement("p", { className: "text-gray-500" }, "لا توجد مبيعات مسجلة") : React.createElement("div", { className: "overflow-x-auto" },
+                    React.createElement("table", { className: "min-w-full border text-sm" },
+                    React.createElement("thead", { className: "bg-gray-200" },
+                        React.createElement("tr", null,
+                        React.createElement("th", { className: "p-2 border" }, "العقار"),
+                        React.createElement("th", { className: "p-2 border" }, "التاريخ"),
+                        React.createElement("th", { className: "p-2 border" }, "السعر"),
+                        React.createElement("th", { className: "p-2 border" }, "العمولة"),
+                        React.createElement("th", { className: "p-2 border" }, "البائع"),
+                        React.createElement("th", { className: "p-2 border" }, "المشتري")
+                        )
+                    ),
+                    React.createElement("tbody", null,
+                        salesHistory.map(sale => React.createElement("tr", { key: sale.id },
+                        React.createElement("td", { className: "p-2" }, sale.title),
+                        React.createElement("td", { className: "p-2" }, new Date(sale.saleDate).toLocaleDateString()),
+                        React.createElement("td", { className: "p-2" }, sale.price.toLocaleString()),
+                        React.createElement("td", { className: "p-2" }, sale.commissionAmount.toFixed(2), " ج.م"),
+                        React.createElement("td", { className: "p-2" }, sale.sellerName),
+                        React.createElement("td", { className: "p-2" }, sale.buyerName)
+                        ))
+                    )
+                    )
+                ),
+                // المستخدمين المحظورين
+                React.createElement("h3", { className: "text-lg md:text-xl font-bold mt-6 mb-3 text-red-600" }, React.createElement("i", { className: "fas fa-ban ml-1" }), " المستخدمين المحظورين (النصابين)"),
+                React.createElement("div", { className: "mb-3" },
+                    React.createElement("button", { onClick: () => setShowBlockModal(true), className: "bg-orange-600 hover:bg-orange-700 text-white px-3 py-1 rounded text-sm" }, React.createElement("i", { className: "fas fa-plus ml-1" }), " إضافة حظر يدوي")
+                ),
+                blockedUsers.length === 0 ? React.createElement("p", { className: "text-gray-500" }, "لا يوجد مستخدمين محظورين") : React.createElement("div", { className: "overflow-x-auto" },
+                    React.createElement("table", { className: "min-w-full border text-sm" },
+                    React.createElement("thead", { className: "bg-red-100" },
+                        React.createElement("tr", null,
+                        React.createElement("th", { className: "p-2 border" }, "رقم الهاتف"),
+                        React.createElement("th", { className: "p-2 border" }, "الاسم"),
+                        React.createElement("th", { className: "p-2 border" }, "سبب الحظر"),
+                        React.createElement("th", { className: "p-2 border" }, "التاريخ"),
+                        React.createElement("th", { className: "p-2 border" }, "إجراءات")
+                        )
+                    ),
+                    React.createElement("tbody", null,
+                        blockedUsers.map(block => React.createElement("tr", { key: block.id },
+                        React.createElement("td", { className: "p-2" }, block.phone),
+                        React.createElement("td", { className: "p-2" }, block.name),
+                        React.createElement("td", { className: "p-2" }, block.reason),
+                        React.createElement("td", { className: "p-2" }, new Date(block.date).toLocaleDateString()),
+                        React.createElement("td", { className: "p-2" },
+                            React.createElement("button", { onClick: () => onUnblockUser(block.id), className: "bg-green-600 text-white px-2 py-1 rounded text-xs" }, "إلغاء الحظر")
+                        )
+                        ))
+                    )
+                    )
+                ),
+                // نسبة العمولة
+                React.createElement("div", { className: "mt-5 bg-gray-50 p-3 rounded flex flex-wrap items-center gap-3" },
+                    React.createElement("label", { className: "font-bold text-sm md:text-base" }, "نسبة العمولة (%) :"),
+                    React.createElement("input", { type: "number", step: "0.5", value: newCommission, onChange: e => setNewCommission(e.target.value), className: "border p-2 rounded w-24 md:w-32 text-sm" }),
+                    React.createElement("button", { onClick: handleSaveCommission, className: "bg-indigo-600 text-white px-3 py-1 rounded text-sm" }, "حفظ")
+                )
+                )
+            ),
+            // مودال إضافة حظر
+            showBlockModal && React.createElement("div", { className: "fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" },
+                React.createElement("div", { className: "bg-white rounded-2xl w-full max-w-md p-6" },
+                React.createElement("h3", { className: "text-xl font-bold mb-4" }, "حظر مستخدم (نصاب)"),
+                React.createElement("input", { type: "tel", placeholder: "رقم هاتف المستخدم", value: blockPhone, onChange: e => setBlockPhone(e.target.value), className: "w-full border p-2 rounded mb-3" }),
+                React.createElement("textarea", { placeholder: "سبب الحظر", rows: "2", value: blockReason, onChange: e => setBlockReason(e.target.value), className: "w-full border p-2 rounded mb-3" }),
+                React.createElement("button", { onClick: handleBlockSubmit, className: "bg-red-600 hover:bg-red-700 w-full text-white py-2 rounded transition" }, "تأكيد الحظر"),
+                React.createElement("button", { onClick: () => setShowBlockModal(false), className: "mt-2 text-gray-500 w-full text-center" }, "إلغاء")
+                )
+            )
+            );
+        };
+
+        const ReviewSection = ({ reviews, onAddReview }) => {
+            const [name, setName] = React.useState('');
+            const [target, setTarget] = React.useState('منصة AFM DRUG');
+            const [rating, setRating] = React.useState(0);
+            const [comment, setComment] = React.useState('');
+            const handleStarClick = (value) => setRating(value);
+            const handleSubmit = () => {
+                if (!name.trim() || rating === 0 || !comment.trim()) { alert("يرجى إدخال اسمك وتقييمك وتعليقك"); return; }
+                onAddReview({ id: Date.now(), name: name.trim(), target, rating, comment: comment.trim(), date: new Date().toISOString() });
+                setName(''); setTarget('منصة AFM DRUG'); setRating(0); setComment('');
+            };
+            return React.createElement("div", { className: "mt-12 bg-gradient-to-r from-indigo-50 to-blue-50 rounded-2xl shadow-lg p-4 md:p-5" },
+                React.createElement("h2", { className: "text-xl md:text-2xl font-bold mb-4 flex items-center gap-2" },
+                    React.createElement("i", { className: "fas fa-star text-yellow-500" }), " آراء العملاء",
+                    React.createElement("span", { className: "text-xs md:text-sm font-normal text-gray-500" }, "(اسحب للاطلاع)")
+                ),
+                React.createElement("div", { className: "reviews-scroll flex overflow-x-auto pb-4" },
+                    reviews.length === 0 ? React.createElement("div", { className: "text-gray-500 p-4" }, "لا توجد تقييمات بعد") :
+                        reviews.map(review => React.createElement("div", { key: review.id, className: "review-card" },
+                            React.createElement("div", { className: "flex justify-between items-center" },
+                                React.createElement("span", { className: "font-bold" }, review.name),
+                                React.createElement("span", { className: "text-yellow-500 text-sm" }, "★".repeat(review.rating), "☆".repeat(5 - review.rating))
+                            ),
+                            React.createElement("p", { className: "text-xs md:text-sm text-gray-600" }, "عن: ", review.target),
+                            React.createElement("p", { className: "text-gray-700 mt-1 text-sm" }, review.comment),
+                            React.createElement("small", { className: "text-gray-400 text-xs" }, new Date(review.date).toLocaleDateString())
+                        ))
+                ),
+                React.createElement("div", { className: "mt-6 border-t pt-4" },
+                    React.createElement("h3", { className: "font-bold text-base md:text-lg mb-3" }, "أضف تقييمك"),
+                    React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3" },
+                        React.createElement("input", { type: "text", placeholder: "اسمك", value: name, onChange: e => setName(e.target.value), className: "border p-2 rounded text-sm" }),
+                        React.createElement("select", { value: target, onChange: e => setTarget(e.target.value), className: "border p-2 rounded text-sm" },
+                            React.createElement("option", { value: "منصة AFM DRUG" }, "المنصة"),
+                            React.createElement("option", { value: "بائع" }, "بائع (اذكر اسمه)")
+                        ),
+                        React.createElement("div", { className: "flex items-center gap-1 star-rating" },
+                            [1,2,3,4,5].map(star => React.createElement("i", { key: star, onClick: () => handleStarClick(star), className: `fas fa-star text-xl md:text-2xl cursor-pointer transition ${star <= rating ? 'text-yellow-500' : 'text-gray-300'}` }))
+                        ),
+                        React.createElement("textarea", { placeholder: "تعليقك ...", rows: "2", value: comment, onChange: e => setComment(e.target.value), className: "border p-2 rounded col-span-2 text-sm" }),
+                        React.createElement("button", { onClick: handleSubmit, className: "bg-blue-600 hover:bg-blue-700 text-white py-2 rounded transition text-sm md:text-base" }, "نشر التقييم")
+                    )
+                )
+            );
+        };
+
+        const Footer = () => {
+            return React.createElement("footer", { className: "mt-12 bg-gray-900 text-white rounded-2xl p-5 md:p-6 text-center shadow-xl" },
+                React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 text-sm md:text-base" },
+                    React.createElement("div", null,
+                        React.createElement("i", { className: "fas fa-building text-2xl md:text-3xl text-amber-400" }),
+                        React.createElement("p", { className: "font-bold text-base md:text-lg mt-1" }, "AFM DRUG"),
+                        React.createElement("p", { className: "text-xs md:text-sm" }, "منصة عقارات مع وساطة آمنة")
+                    ),
+                    React.createElement("div", null,
+                        React.createElement("a", { href: "tel:01006153136", className: "text-yellow-300 hover:text-white transition" },
+                            React.createElement("i", { className: "fas fa-phone-alt ml-2" }), " 01006153136"
+                        ), React.createElement("br", null),
+                        React.createElement("a", { href: "mailto:afmacademic@gmail.com", className: "text-yellow-300 hover:text-white transition" },
+                            React.createElement("i", { className: "fas fa-envelope ml-2" }), " afmacademic@gmail.com"
+                        ), React.createElement("br", null),
+                        React.createElement("a", { href: "https://wa.me/201006153136", target: "_blank", rel: "noopener noreferrer", className: "text-yellow-300 hover:text-white transition" },
+                            React.createElement("i", { className: "fab fa-whatsapp ml-2" }), " 201006153136"
+                        )
+                    ),
+                    React.createElement("div", null,
+                        React.createElement("i", { className: "fas fa-copyright ml-1" }), " 2025 جميع الحقوق محفوظة | مطور المنصة: Abdel Fdil Mohamed", React.createElement("br", null),
+                        React.createElement("span", { className: "text-xs text-yellow-300 font-semibold" }, " تم التطوير من شركه AFM Academic")
+                    ,
+                                        React.createElement("div", { className: "mt-3 flex items-center justify-center gap-2" },
+                                            React.createElement("span", { className: "text-xs" }, "شركاؤنا:"),
+                                            React.createElement("img", { src: "https://image2url.com/r2/default/images/1775787631222-3f5e664b-4f38-4e89-bfa1-eac597b6d752.png", alt: "شعار الشركة الشريكة", className: "h-20 md:h-16 object-contain" })
+                                        )
+                    )
+                )
+            );
+        };
+
+        // التطبيق الرئيسي
+        const App = () => {
+            const [appState, setAppState] = React.useState(() => loadInitialState());
+            const [filters, setFilters] = React.useState({ category: 'all', listingType: 'all', gov: 'all' });
+            const [uiState, setUiState] = React.useState({ showAddProperty: false, showAuthModal: false, showDetailModal: false, selectedProperty: null, showMediationModal: false, mediationProperty: null, showAdminPanel: false, showProfileModal: false, toast: { show: false, message: '', type: 'green' }, pendingLoginData: null });
+            
+            const openLoginModalWithData = (phone, password) => {
+                setUiState(prev => ({ ...prev, showAuthModal: true, pendingLoginData: { phone, password } }));
+            };
+            
+            React.useEffect(() => { saveAllAppData(appState); }, [appState]);
+            
+            const isCurrentUserBlocked = () => {
+                if (!appState.currentUser) return false;
+                return appState.blockedUsers.some(block => block.phone === appState.currentUser.phone);
+            };
+            
+            React.useEffect(() => {
+                if (appState.currentUser && appState.currentUser.isNewUser === true) {
+                    showToast(`🎉 مرحباً ${appState.currentUser.fullName}! نشكرك لانضمامك إلى منصة AFM DRUG. نتمنى لك تجربة موفقة وآمنة.`, "green");
+                    setAppState(prev => ({
+                        ...prev,
+                        currentUser: { ...prev.currentUser, isNewUser: false },
+                        users: prev.users.map(u => u.id === prev.currentUser.id ? { ...u, isNewUser: false } : u)
+                    }));
+                }
+            }, [appState.currentUser]);
+
+            const showToast = (message, type = 'green') => {
+                setUiState(prev => ({ ...prev, toast: { show: true, message, type } }));
+                setTimeout(() => setUiState(prev => ({ ...prev, toast: { show: false, message: '', type: 'green' } })), 4000);
+            };
+            
+            const addProperty = (propertyData) => {
+                if (!appState.currentUser) { showToast("يجب تسجيل الدخول أولاً", "red"); return false; }
+                if (isCurrentUserBlocked()) { showToast("لا يمكنك إضافة عقارات لأن حسابك محظور", "red"); return false; }
+                const newProperty = { id: Date.now(), ...propertyData, sellerId: appState.currentUser.id, status: 'available', comments: [] };
+                setAppState(prev => ({ ...prev, properties: [newProperty, ...prev.properties] }));
+                showToast("✓ تم نشر العقار بنجاح!", "green");
+                return true;
+            };
+            
+            const deleteProperty = (propertyId) => {
+                setAppState(prev => ({ ...prev, properties: prev.properties.filter(p => p.id !== propertyId) }));
+                showToast("✓ تم حذف العقار بنجاح", "green");
+            };
+            
+            const addCommentToProperty = (propertyId, comment) => {
+                setAppState(prev => ({
+                    ...prev,
+                    properties: prev.properties.map(p => 
+                        p.id === propertyId 
+                            ? { ...p, comments: [...(p.comments || []), comment] }
+                            : p
+                    )
+                }));
+                showToast("✓ تم إضافة تعليقك وتقييمك", "green");
+            };
+            
+            const addMediationRequest = (request) => { 
+                setAppState(prev => ({ ...prev, mediationRequests: [...prev.mediationRequests, request] })); 
+            };
+            
+            const deleteMediationRequest = (id) => { 
+                setAppState(prev => ({ ...prev, mediationRequests: prev.mediationRequests.filter(r => r.id !== id) })); 
+                showToast("تم حذف الطلب", "red"); 
+            };
+            
+            const addSaleRecord = (sale) => { 
+                setAppState(prev => ({ ...prev, salesHistory: [...prev.salesHistory, sale] })); 
+            };
+            
+            const addReview = (review) => { 
+                setAppState(prev => ({ ...prev, reviews: [review, ...prev.reviews] })); 
+                showToast("✓ تم إضافة تقييمك، شكراً لك", "green"); 
+            };
+            
+            const updateCommission = (percent) => { 
+                setAppState(prev => ({ ...prev, commissionPercent: percent })); 
+                showToast("تم تحديث نسبة العمولة", "green"); 
+            };
+            
+            const updateUserProfile = (updatedUser) => {
+                setAppState(prev => ({
+                    ...prev,
+                    currentUser: updatedUser,
+                    users: prev.users.map(u => u.id === updatedUser.id ? updatedUser : u)
+                }));
+            };
+            
+            const loginUser = (user) => { 
+                setAppState(prev => ({ ...prev, currentUser: user })); 
+                showToast(`مرحباً ${user.fullName}`, "green");
+                setUiState(prev => ({ ...prev, showAuthModal: false, pendingLoginData: null }));
+            };
+            
+            const logoutUser = () => { 
+                setAppState(prev => ({ ...prev, currentUser: null })); 
+                showToast("تم تسجيل الخروج", "green"); 
+            };
+            
+            const registerUser = (newUser) => { 
+                setAppState(prev => ({ ...prev, users: [...prev.users, newUser], currentUser: null }));
+                openLoginModalWithData(newUser.phone, newUser.password);
+            };
+            
+            const completeMediation = (req) => {
+                const commissionAmount = req.propertyPrice * appState.commissionPercent / 100;
+                addSaleRecord({ id: Date.now(), title: req.propertyTitle, saleDate: new Date().toISOString(), price: req.propertyPrice, commissionAmount, commissionPercent: appState.commissionPercent, sellerName: req.sellerName, buyerName: req.buyerName });
+                setAppState(prev => ({ ...prev, mediationRequests: prev.mediationRequests.map(r => r.id === req.id ? { ...r, status: 'completed' } : r) }));
+                showToast("تم إكمال الوساطة وتسجيل البيع", "green");
+            };
+            
+            const blockUser = (blockEntry) => {
+                if (appState.blockedUsers.some(b => b.phone === blockEntry.phone)) {
+                    showToast("هذا المستخدم محظور بالفعل", "red");
+                    return;
+                }
+                setAppState(prev => ({ ...prev, blockedUsers: [...prev.blockedUsers, blockEntry] }));
+                showToast(`✓ تم حظر المستخدم ${blockEntry.name || blockEntry.phone}`, "green");
+            };
+            
+            const unblockUser = (blockId) => {
+                setAppState(prev => ({ ...prev, blockedUsers: prev.blockedUsers.filter(b => b.id !== blockId) }));
+                showToast("تم إلغاء الحظر", "green");
+            };
+            
+            const filteredProperties = appState.properties.filter(prop => 
+                prop.status === 'available' && 
+                (filters.category === 'all' || prop.category === filters.category) && 
+                (filters.listingType === 'all' || prop.listingType === filters.listingType) && 
+                (filters.gov === 'all' || prop.gov === filters.gov)
+            );
+
+            return React.createElement("div", { className: "max-w-7xl mx-auto px-3 md:px-4 py-4 md:py-5" },
+                uiState.toast.show && React.createElement("div", { className: `fixed top-5 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300 rounded-xl shadow-xl px-4 md:px-5 py-2 text-white font-bold text-sm md:text-base ${uiState.toast.type === 'red' ? 'bg-red-600' : 'bg-green-600'}` }, uiState.toast.message),
+                React.createElement(Header, { 
+                    currentUser: appState.currentUser, 
+                    onLoginClick: () => setUiState(prev => ({ ...prev, showAuthModal: true, pendingLoginData: null })), 
+                    onLogout: logoutUser, 
+                    onAddPropertyClick: () => setUiState(prev => ({ ...prev, showAddProperty: true })),
+                    onProfileClick: () => setUiState(prev => ({ ...prev, showProfileModal: true }))
+                }),
+                React.createElement(FilterBar, { filters: filters, onFilterChange: setFilters, onAdminClick: () => setUiState(prev => ({ ...prev, showAdminPanel: true })) }),
+                React.createElement(PropertyList, { 
+                    properties: filteredProperties, 
+                    onPropertyClick: (prop) => setUiState(prev => ({ ...prev, selectedProperty: prop, showDetailModal: true })),
+                    currentUser: appState.currentUser,
+                    onDeleteProperty: deleteProperty
+                }),
+                React.createElement(ReviewSection, { reviews: appState.reviews, onAddReview: addReview }),
+                React.createElement(Footer, null),
+                uiState.showAddProperty && React.createElement(AddPropertyModal, { currentUser: appState.currentUser, onClose: () => setUiState(prev => ({ ...prev, showAddProperty: false })), onAddProperty: addProperty, showToast: showToast }),
+                uiState.showAuthModal && React.createElement(AuthModal, { 
+                    users: appState.users, 
+                    onLogin: loginUser, 
+                    onRegister: registerUser, 
+                    onClose: () => setUiState(prev => ({ ...prev, showAuthModal: false, pendingLoginData: null })), 
+                    showToast: showToast,
+                    openLoginWithData: uiState.pendingLoginData ? { phone: uiState.pendingLoginData.phone, password: uiState.pendingLoginData.password, callback: (phone, pwd) => openLoginModalWithData(phone, pwd) } : null
+                }),
+                uiState.showDetailModal && uiState.selectedProperty && React.createElement(PropertyDetailModal, { 
+                    property: uiState.selectedProperty, 
+                    onClose: () => setUiState(prev => ({ ...prev, showDetailModal: false, selectedProperty: null })), 
+                    onRequestMediation: () => setUiState(prev => ({ ...prev, showDetailModal: false, mediationProperty: uiState.selectedProperty, showMediationModal: true })),
+                    currentUser: appState.currentUser,
+                    onAddComment: addCommentToProperty
+                }),
+                uiState.showMediationModal && uiState.mediationProperty && React.createElement(MediationModal, { 
+                    property: uiState.mediationProperty, 
+                    onClose: () => setUiState(prev => ({ ...prev, showMediationModal: false, mediationProperty: null })), 
+                    onSubmit: addMediationRequest, 
+                    showToast: showToast,
+                    isUserBlocked: isCurrentUserBlocked()
+                }),
+                uiState.showAdminPanel && React.createElement(AdminPanel, { 
+                    mediationRequests: appState.mediationRequests, 
+                    salesHistory: appState.salesHistory, 
+                    commissionPercent: appState.commissionPercent, 
+                    onUpdateCommission: updateCommission, 
+                    onCompleteMediation: completeMediation, 
+                    onDeleteMediation: deleteMediationRequest, 
+                    onClose: () => setUiState(prev => ({ ...prev, showAdminPanel: false })),
+                    blockedUsers: appState.blockedUsers,
+                    onBlockUser: blockUser,
+                    onUnblockUser: unblockUser,
+                    users: appState.users
+                }),
+                uiState.showProfileModal && appState.currentUser && React.createElement(ProfileModal, {
+                    user: appState.currentUser,
+                    onUpdateProfile: updateUserProfile,
+                    onClose: () => setUiState(prev => ({ ...prev, showProfileModal: false })),
+                    showToast: showToast
+                })
+            );
+        };
+
+        ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App, null));
+    </script>
+</body>
+</html>
